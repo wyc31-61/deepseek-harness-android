@@ -1,0 +1,49 @@
+#!/sbin/sh
+# Universal installer entry used by Magisk, KernelSU (and forks) and APatch.
+# When Magisk's util_functions.sh is available we use the standard installer;
+# otherwise we unpack the zip ourselves and source customize.sh.
+
+umask 022
+OUTFD=$2
+ZIPFILE=$3
+SKIPUNZIP=0
+
+ui_print() {
+  echo "$1"
+  if [ -n "$OUTFD" ]; then
+    echo "ui_print $1" >&"$OUTFD" 2>/dev/null
+  fi
+}
+
+abort() {
+  ui_print "$1"
+  exit 1
+}
+
+if [ -f /data/adb/magisk/util_functions.sh ]; then
+  . /data/adb/magisk/util_functions.sh
+  install_module
+  exit 0
+fi
+
+# KernelSU / APatch fallback: extract and run customize.sh directly.
+if [ -z "$MODPATH" ]; then
+  MODPATH=/data/adb/modules_update/dsh
+fi
+export MODPATH
+
+rm -rf "$MODPATH"
+mkdir -p "$MODPATH" || abort "! 无法创建模块目录 $MODPATH"
+
+if command -v unzip >/dev/null 2>&1; then
+  unzip -o "$ZIPFILE" -d "$MODPATH" >/dev/null 2>&1 || abort "! 解压失败"
+elif command -v busybox >/dev/null 2>&1 && busybox unzip -h >/dev/null 2>&1; then
+  busybox unzip -o "$ZIPFILE" -d "$MODPATH" >/dev/null 2>&1 || abort "! 解压失败"
+else
+  abort "! 当前环境缺少 unzip，请改用 Magisk 安装"
+fi
+
+[ -f "$MODPATH/customize.sh" ] || abort "! 模块包缺少 customize.sh"
+. "$MODPATH/customize.sh"
+
+exit 0

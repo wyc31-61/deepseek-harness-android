@@ -1,0 +1,29 @@
+# Build outputs
+/build/
+/dist/
+*.apk
+*.idsig
+*.zip
+
+# Signing material — never commit these
+*.keystore
+*.jks
+*.p12
+
+# Android SDK downloaded for local builds (large, not part of the repo)
+/sdk/
+
+# Local tooling / caches
+/node_modules/
+/tmp/
+/.cache/
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local test logs
+*.log
