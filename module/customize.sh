@@ -3,7 +3,7 @@
 # Executed by Magisk / KernelSU / APatch after the zip has been extracted to $MODPATH.
 
 ui_print "****************************************"
-ui_print "  DeepSeek Harness  by wyc3161  v1.2.0"
+ui_print "  DeepSeek Harness  by wyc3161  v1.2.1"
 ui_print "****************************************"
 
 if [ "$BOOTMODE" = "false" ]; then

@@ -118,12 +118,12 @@
     if (!key) throw new Error('还没有填写 DeepSeek API Key，请先到设置里登录。');
     const effort = opts.effort || C.get('effort', 'auto');
     const body = {
-      model: opts.model || C.get('model', 'deepseek-chat'),
+      model: opts.model || C.get('model', 'deepseek-flash'),
       messages: opts.messages,
       stream: opts.stream !== false,
       max_tokens: opts.maxTokens || 4096
     };
-    const thinkingModel = /reasoner/i.test(String(body.model)) || opts.thinking === true;
+    const thinkingModel = /(reasoner|flash|v4-pro)/i.test(String(body.model)) || opts.thinking === true;
     if (thinkingModel) {
       if (effort === 'off') {
         body.thinking = { type: 'disabled' };

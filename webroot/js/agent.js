@@ -323,7 +323,8 @@
     // assistant turns to reasoner+tools makes the API reject the request, so
     // drop only the malformed turn (and its tool results), keeping earlier
     // valid context instead of throwing the whole conversation away.
-    if (/reasoner/i.test(String(C.get('model', '')))) {
+    const currentModel = String(C.get('model', ''));
+    if (/(reasoner|flash|v4-pro)/i.test(currentModel) && C.get('effort', 'auto') !== 'off') {
       const cleaned = [];
       for (let i = 0; i < msgs.length; i++) {
         const m = msgs[i];

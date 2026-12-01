@@ -242,8 +242,8 @@
       const r = await API.verify(key);
       const models = r.models || [];
       if (models.length) {
-        const current = C.get('model', 'deepseek-chat');
-        const wanted = ['deepseek-chat', 'deepseek-reasoner'];
+        const current = C.get('model', 'deepseek-flash');
+        const wanted = ['deepseek-flash', 'deepseek-v4-pro'];
         const list = Array.from(new Set(wanted.concat(models)));
         UI.setModelOptions(list, list.indexOf(current) >= 0 ? current : (models[0] || current));
         C.set('model', ($('#model-select') && $('#model-select').value) || current, true);

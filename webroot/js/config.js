@@ -7,7 +7,7 @@
   const DEFAULTS = {
     version: 1,
     apiKey: '',
-    model: 'deepseek-chat',
+    model: 'deepseek-flash',
     effort: 'auto',
     theme: 'dark',
     baseUrl: 'https://api.deepseek.com',
@@ -62,6 +62,11 @@
     if (['full', 'workspace', 'readonly', 'ask'].indexOf(C.data.permission) < 0) C.data.permission = 'full';
     if (['auto', 'off', 'low', 'high', 'max'].indexOf(C.data.effort) < 0) C.data.effort = 'auto';
     if (['dark', 'light'].indexOf(C.data.theme) < 0) C.data.theme = 'dark';
+    // The old V3.2 aliases were retired by DeepSeek on 2026-07-24. Both were
+    // routed to V4-Flash before retirement, so migrate them forward.
+    if (C.data.model === 'deepseek-chat' || C.data.model === 'deepseek-reasoner') {
+      C.data.model = 'deepseek-flash';
+    }
     C.loaded = true;
     C.applyTheme();
     C.applyStatic();

@@ -21,7 +21,7 @@ function sse(res, obj) {
 http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { cors(res); res.writeHead(204); res.end(); return; }
   if (req.method === 'GET' && req.url === '/models') {
-    return json(res, { data: [{ id: 'deepseek-chat' }, { id: 'deepseek-reasoner' }] });
+    return json(res, { data: [{ id: 'deepseek-flash' }, { id: 'deepseek-v4-pro' }] });
   }
   if (req.method === 'GET' && req.url === '/user/balance') {
     return json(res, { is_available: true, balance_infos: [{ currency: 'CNY', total_balance: '9.99', granted_balance: '0.00', topped_up_balance: '9.99' }] });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 — 2026-12-01
+
+- 模型列表更新为 `deepseek-flash` / `deepseek-v4-pro`，移除已下线的 `deepseek-chat` / `deepseek-reasoner`。
+- 默认模型改为 `deepseek-flash`；旧配置自动迁移。
+- 思考等级对 `deepseek-flash` / `deepseek-v4-pro` 生效。
+- 版本号更新为 1.2.1 / versionCode 4。
+
 ## 1.2.0 — 2026-12-01
 
 新增与修复：

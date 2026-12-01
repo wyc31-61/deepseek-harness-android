@@ -45,6 +45,12 @@
 - **工作区**：第一次进入 Harness 自动创建内部存储 `dsh` 文件夹（`/sdcard/dsh`）。
 - **模块卸载**：删除配置与伴侣，但保留 `/sdcard/dsh` 里的用户文件。
 
+### 1.2.1 修复
+
+- 模型列表更新为当前官方模型：`deepseek-flash`、`deepseek-v4-pro`。
+- 默认模型改为 `deepseek-flash`；旧配置里的 `deepseek-chat` / `deepseek-reasoner` 会自动迁移到 `deepseek-flash`。
+- 修正思考参数判断：`deepseek-flash` / `deepseek-v4-pro` 的思考等级现在会正确发送。
+
 ### 1.2.0 新增
 
 - **浅色主题**：设置 → 外观，可在深色 / 浅色之间切换；所有页面、聊天气泡、工具卡片、终端和会话抽屉均已适配。
@@ -97,14 +103,14 @@
 
 从 GitHub Releases 下载：
 
-- `dsh-module-v1.2.0.zip`：模块包（已包含伴侣 APK）
+- `dsh-module-v1.2.1.zip`：模块包（已包含伴侣 APK）
 - `dsh-companion.apk`：伴侣 APK（可选，单独安装）
 
 ### 2. 刷入模块
 
 在 KernelSU / KernelSU Next / SukiSU / APatch / Magisk 管理器中：
 
-1. 模块 → 从本地安装 → 选择 `dsh-module-v1.2.0.zip`。
+1. 模块 → 从本地安装 → 选择 `dsh-module-v1.2.1.zip`。
 2. 安装脚本会释放 WebUI、创建 `/data/adb/dsh` 与 `/sdcard/dsh`，并尝试自动安装伴侣。
 3. 重启（WebUI 通常不重启也能用；悬浮窗/伴侣建议重启一次）。
 
@@ -274,11 +280,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-module.ps1
 产物：
 
 - `dist/dsh-companion.apk`（签名，包名 `com.deepseek.dsh`）
-- `dist/dsh-module-v1.2.0.zip`（刷入用）
+- `dist/dsh-module-v1.2.1.zip`（刷入用）
 
 首次构建会在 `build/dsh.keystore` 生成本地签名密钥（不要提交）。更新已安装的伴侣时必须使用同一签名，否则先卸载旧版。
 
-维护者发布的 1.2.0 构建使用以下证书指纹（SHA-256）：
+维护者发布的 1.2.1 构建使用以下证书指纹（SHA-256）：
 
 ```text
 1f49f39adbdac763f65c722ae4e1ec1eebf3f6d4f8abeb404d48160f60d1f514

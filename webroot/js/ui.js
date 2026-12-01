@@ -210,12 +210,12 @@
     ['#home-workspace', '#env-workspace'].forEach(function (s) {
       const el = $(s); if (el) el.textContent = ws;
     });
-    const hm = $('#home-model'); if (hm) hm.textContent = C.get('model', 'deepseek-chat');
+    const hm = $('#home-model'); if (hm) hm.textContent = C.get('model', 'deepseek-flash');
     const hp = $('#home-permission'); if (hp) hp.textContent = permNames[C.get('permission', 'full')] || '完全权限';
     const cm = $('#composer-mode'); if (cm) cm.textContent = (permNames[C.get('permission', 'full')] || '完全权限') + ' · root';
     const chatModel = $('#chat-model');
     if (chatModel) {
-      const model = C.get('model', 'deepseek-chat');
+      const model = C.get('model', 'deepseek-flash');
       if (!Array.prototype.some.call(chatModel.options, function (o) { return o.value === model; })) {
         const o = document.createElement('option'); o.value = model; o.textContent = model;
         chatModel.appendChild(o);
@@ -240,7 +240,7 @@
     if (bu && document.activeElement !== bu) bu.value = C.get('baseUrl', 'https://api.deepseek.com');
     const ms = $('#model-select');
     if (ms) {
-      const model = C.get('model', 'deepseek-chat');
+      const model = C.get('model', 'deepseek-flash');
       if (!Array.prototype.some.call(ms.options, function (o) { return o.value === model; })) {
         const o = document.createElement('option');
         o.value = model; o.textContent = model;
@@ -278,7 +278,7 @@
     if (title) title.textContent = signed ? ('已登录 · ' + (acc.label || 'DeepSeek')) : (key ? 'API Key 未验证' : '未登录 DeepSeek');
     if (desc) {
       desc.textContent = signed
-        ? ('余额 ' + (acc.balance || '—') + ' · ' + C.get('model', 'deepseek-chat'))
+        ? ('余额 ' + (acc.balance || '—') + ' · ' + C.get('model', 'deepseek-flash'))
         : (key ? '点击“保存并验证”检查 Key 是否有效' : '填写 API Key 后即可开始对话');
     }
     if (bal) bal.textContent = signed ? (acc.balance || '—') : '—';
@@ -298,7 +298,7 @@
   };
 
   UI.setModelOptions = function (models, current) {
-    const list = Array.from(new Set((models || []).concat(['deepseek-chat', 'deepseek-reasoner'])));
+    const list = Array.from(new Set((models || []).concat(['deepseek-flash', 'deepseek-v4-pro'])));
     ['#model-select', '#chat-model'].forEach(function (sel) {
       const el = $(sel);
       if (!el) return;
