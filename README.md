@@ -12,13 +12,14 @@
 
 ## 截图
 
-| 首页 | Harness |
-|---|---|
-| ![首页](docs/screenshots/home.png) | ![Harness](docs/screenshots/harness.png) |
-
-| 设置 | 工具调用与继续 |
-|---|---|
-| ![设置](docs/screenshots/settings.png) | ![对话](docs/screenshots/conversation.png) |
+<p align="center">
+  <img src="docs/screenshots/home.png" width="250" alt="首页">
+  <img src="docs/screenshots/harness.png" width="250" alt="Harness">
+</p>
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="250" alt="设置">
+  <img src="docs/screenshots/conversation.png" width="250" alt="工具调用与继续">
+</p>
 
 ---
 
