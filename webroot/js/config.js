@@ -9,6 +9,7 @@
     apiKey: '',
     model: 'deepseek-chat',
     effort: 'auto',
+    theme: 'dark',
     baseUrl: 'https://api.deepseek.com',
     permission: 'full',
     workspace: '/sdcard/dsh',
@@ -60,7 +61,9 @@
     if (!/^\//.test(String(C.data.workspace || ''))) C.data.workspace = DEFAULTS.workspace;
     if (['full', 'workspace', 'readonly', 'ask'].indexOf(C.data.permission) < 0) C.data.permission = 'full';
     if (['auto', 'off', 'low', 'high', 'max'].indexOf(C.data.effort) < 0) C.data.effort = 'auto';
+    if (['dark', 'light'].indexOf(C.data.theme) < 0) C.data.theme = 'dark';
     C.loaded = true;
+    C.applyTheme();
     C.applyStatic();
     return C.data;
   };
@@ -110,6 +113,7 @@
       obj = obj[parts[i]];
     }
     obj[parts[parts.length - 1]] = value;
+    if (key === 'theme') C.applyTheme();
     C.applyStatic();
     C.save(immediate);
     C.emit(key);
@@ -123,6 +127,25 @@
       obj = obj[parts[i]];
     }
     return obj == null ? fb : obj;
+  };
+
+  C.applyTheme = function () {
+    const mode = C.data.theme === 'light' ? 'light' : 'dark';
+    const root = document.documentElement;
+    root.dataset.theme = mode;
+    root.style.colorScheme = mode;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'light' ? '#f3f6fb' : '#070b12');
+    if (B && B.setSystemTheme) {
+      try { B.setSystemTheme(mode); } catch (e) {}
+    }
+    const grid = document.getElementById('theme-grid');
+    if (grid) {
+      U.$$('[data-theme-choice]', grid).forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-theme-choice') === mode);
+        btn.setAttribute('aria-pressed', btn.classList.contains('is-active') ? 'true' : 'false');
+      });
+    }
   };
 
   C.applyStatic = function () {

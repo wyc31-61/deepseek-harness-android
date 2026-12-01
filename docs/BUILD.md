@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-module.ps1
 
 ```text
 dist/dsh-companion.apk
-dist/dsh-module-v1.1.0.zip
+dist/dsh-module-v1.2.0.zip
 ```
 
 `build-module.ps1` 会自动先调用 `build-apk.ps1`。

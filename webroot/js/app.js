@@ -60,7 +60,7 @@
         U.toast('未检测到 root 桥接，当前为预览模式', 'err', 4200);
       }
       const ver = document.querySelectorAll('[data-version]');
-      ver.forEach(function (v) { v.textContent = '1.1.0'; });
+      ver.forEach(function (v) { v.textContent = '1.2.0'; });
     } catch (e) {
       console.error(e);
       const appEl = document.getElementById('app');

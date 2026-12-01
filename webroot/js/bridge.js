@@ -251,9 +251,10 @@
     const svc = ' -n com.deepseek.dsh/.OverlayService';
     let cmd;
     if (action === 'hide') {
-      cmd = 'if [ "$(getprop ro.build.version.sdk)" -ge 26 ]; then ' +
-        'am start-foreground-service' + svc + ' --es dsh_action hide; else ' +
-        'am startservice' + svc + ' --es dsh_action hide; fi';
+      // Do not start the service just to hide it: on Android 8+ a
+      // startForegroundService() call must be followed by startForeground(),
+      // and the hide path stops immediately.
+      cmd = 'am stopservice' + svc;
     } else {
       const args = ' --es dsh_action ' + (action === 'update' ? 'update' : 'show') +
         ' --es dsh_title ' + U.shq(title || 'DEEPSEEK HARNESS') +
@@ -300,6 +301,29 @@
       if (/\b(deny|ignore)\b/i.test(out)) return false;
     } catch (e) {}
     return null;
+  };
+
+  B.setSystemTheme = function (mode) {
+    if (B.native && typeof B.native.setSystemTheme === 'function') {
+      try { B.native.setSystemTheme(String(mode)); } catch (e) {}
+    }
+  };
+
+  B.keepAlive = async function (on) {
+    if (B.native && typeof B.native.setBusy === 'function') {
+      try { B.native.setBusy(!!on); return true; } catch (e) { return false; }
+    }
+    if (!B.root) return false;
+    try {
+      if (!on) {
+        const r = await B.exec('am stopservice -n com.deepseek.dsh/.KeepAliveService', { timeout: 8000 });
+        return r.code === 0;
+      }
+      const r = await B.exec('am start-foreground-service -n com.deepseek.dsh/.KeepAliveService --es dsh_action start', { timeout: 8000 });
+      return r.code === 0;
+    } catch (e) {
+      return false;
+    }
   };
 
   B.requestOverlayPermission = async function () {

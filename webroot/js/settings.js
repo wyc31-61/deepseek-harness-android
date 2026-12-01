@@ -76,6 +76,13 @@
     const refreshBalance = $('#refresh-balance');
     if (refreshBalance) refreshBalance.addEventListener('click', function () { S.refreshBalance(refreshBalance); });
 
+    U.$$('[data-theme-choice]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        C.set('theme', btn.getAttribute('data-theme-choice'), true);
+        C.applyTheme();
+      });
+    });
+
     const baseUrl = $('#base-url');
     if (baseUrl) {
       baseUrl.addEventListener('change', function () {

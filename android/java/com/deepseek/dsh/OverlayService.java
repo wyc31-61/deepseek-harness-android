@@ -60,6 +60,14 @@ public class OverlayService extends Service {
         String action = intent == null ? ACTION_SHOW : intent.getAction();
         if (intent != null && "hide".equals(intent.getStringExtra("dsh_action"))) action = ACTION_HIDE;
         if (ACTION_HIDE.equals(action)) {
+            // A root-shell caller may have used startForegroundService();
+            // satisfy the foreground contract before stopping.
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(NOTIFICATION_ID, buildNotification("Harness", "正在收起悬浮窗"),
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(NOTIFICATION_ID, buildNotification("Harness", "正在收起悬浮窗"));
+            }
             stopSelf();
             return START_NOT_STICKY;
         }

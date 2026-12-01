@@ -468,6 +468,7 @@
     ['#chat-model', '#chat-effort'].forEach(function (sel) {
       const el = $(sel); if (el) el.disabled = !!busy;
     });
+    try { B.keepAlive(!!busy); } catch (e) {}
   };
 
   UI.showCommand = function (title, text, system) {

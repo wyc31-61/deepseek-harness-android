@@ -20,6 +20,9 @@
   <img src="docs/screenshots/settings.png" width="250" alt="设置">
   <img src="docs/screenshots/conversation.png" width="250" alt="工具调用与继续">
 </p>
+<p align="center">
+  <img src="docs/screenshots/light.png" width="250" alt="浅色主题">
+</p>
 
 ---
 
@@ -32,6 +35,7 @@
 - **悬浮窗**：命令执行时在屏幕顶部显示当前对话/命令；整轮只显示一个，结束后自动收起。
 - **自动返回**：操控完手机后自动把 Harness 拉回前台（需要安装伴侣 APK）。
 - **设置**：
+  - 深色 / 浅色主题切换
   - DeepSeek API Key 登录与校验（模型列表 + 余额，可刷新）
   - 模型、思考等级、API 地址
   - 权限：完全权限（默认）/ 仅工作区 / 只读 / 每次询问
@@ -40,6 +44,13 @@
   - 悬浮窗与自动返回开关、伴侣安装、悬浮窗授权
 - **工作区**：第一次进入 Harness 自动创建内部存储 `dsh` 文件夹（`/sdcard/dsh`）。
 - **模块卸载**：删除配置与伴侣，但保留 `/sdcard/dsh` 里的用户文件。
+
+### 1.2.0 新增
+
+- **浅色主题**：设置 → 外观，可在深色 / 浅色之间切换；所有页面、聊天气泡、工具卡片、终端和会话抽屉均已适配。
+- **任务保活**：Harness 执行任务期间启动前台服务并保持屏幕常亮，避免切到后台后屏幕熄灭、UI 自动化黑屏；任务结束后自动释放。
+- **黑屏恢复**：伴侣从后台回到前台时会主动重绘 WebView，减少黑屏/白屏。
+- **伴侣独立使用说明**：README 新增与 root 管理器 WebUI 的区别对照。
 
 ### 1.1.0 修复
 
@@ -86,14 +97,14 @@
 
 从 GitHub Releases 下载：
 
-- `dsh-module-v1.1.0.zip`：模块包（已包含伴侣 APK）
+- `dsh-module-v1.2.0.zip`：模块包（已包含伴侣 APK）
 - `dsh-companion.apk`：伴侣 APK（可选，单独安装）
 
 ### 2. 刷入模块
 
 在 KernelSU / KernelSU Next / SukiSU / APatch / Magisk 管理器中：
 
-1. 模块 → 从本地安装 → 选择 `dsh-module-v1.1.0.zip`。
+1. 模块 → 从本地安装 → 选择 `dsh-module-v1.2.0.zip`。
 2. 安装脚本会释放 WebUI、创建 `/data/adb/dsh` 与 `/sdcard/dsh`，并尝试自动安装伴侣。
 3. 重启（WebUI 通常不重启也能用；悬浮窗/伴侣建议重启一次）。
 
@@ -102,6 +113,46 @@
 - **KernelSU / KSU 分支 / APatch**：模块页 → 打开 WebUI。
 - **Magisk**：模块页 → Action 按钮 → 打开伴侣；或手动打开「DSH 伴侣」。
 - **没有 WebUI 的管理器**：直接打开伴侣 APK。
+
+### 伴侣 APK 与 root 管理器 WebUI 的区别
+
+两者加载的是同一套 `webroot/` 界面和同一套 Harness 逻辑，配置、会话、工作区也共用：
+
+- 配置：`/data/adb/dsh/config.json`
+- 背景：`/data/adb/dsh/backgrounds/`
+- 工作区：`/sdcard/dsh`
+
+区别只在“运行宿主”和系统能力：
+
+| 能力 | 伴侣 APK | root 管理器 WebUI |
+|---|---|---|
+| 安装方式 | 独立安装 APK，可不刷模块 | 必须刷入模块，在管理器模块页打开 |
+| 入口 | 桌面图标 / 通知 / Magisk Action | KernelSU、SukiSU、APatch 等模块 WebUI |
+| root 执行 | 伴侣内 `su -c` | 管理器的 `ksu.exec` / `APatch` 桥 |
+| 系统悬浮窗 | ✅ 可在其他 App 上方显示 | ⚠️ 需安装伴侣，通过 root 命令启动 |
+| 后台保活/屏幕常亮 | ✅ 任务期间启动前台服务并保持屏幕 | ⚠️ 需安装伴侣，通过 root 命令启动 |
+| 文件选择 | ✅ 系统文件选择器，支持多选 | ⚠️ 取决于管理器 WebView |
+| 原生剪贴板 | ✅ 支持一键粘贴 API Key | ⚠️ 取决于管理器 WebView |
+| 自动回到 Harness | ✅ 回到伴侣页面 | ⚠️ 伴侣已安装时可通过 root 拉起 |
+| 独立使用 | ✅ 只装 APK 即可 | ❌ 必须依赖模块和 root 管理器 |
+
+**伴侣可以单独使用**：设备已 root 时，直接安装 `dsh-companion.apk`，打开后授予 root，填写 API Key 即可对话、执行 Shell、读写文件、操控手机界面。第一次保存配置时会自动创建 `/data/adb/dsh`，第一次进入 Harness 时会自动创建 `/sdcard/dsh`，不需要先刷模块。
+
+**模块 WebUI 借用伴侣能力**：模块页面本身不能直接创建系统悬浮窗或持有屏幕唤醒锁；安装伴侣后，WebUI 会通过 root 命令启动伴侣的 `OverlayService` / `KeepAliveService`，所以表格里标为“需安装伴侣”。
+
+**什么时候需要模块**：
+
+- 想在 KernelSU / SukiSU / APatch 的模块页里直接打开 WebUI；
+- 想用模块方式统一安装、卸载、更新 WebUI；
+- 想用 Magisk 的 Action 按钮打开伴侣。
+
+**什么时候只装伴侣就够了**：
+
+- 只需要一个独立的 root Harness App；
+- 需要系统悬浮窗、后台保活、文件上传、原生剪贴板和自动返回；
+- 不需要 root 管理器里的模块页面。
+
+> 只装伴侣时，卸载模块不会影响它；但卸载伴侣会删除 App 本身。卸载模块会删除 `/data/adb/dsh`（含 API Key 和背景），保留 `/sdcard/dsh`。
 
 ### 4. 首次配置
 
@@ -169,7 +220,7 @@ DSH 伴侣 APK ───────┘        │
 ```
 
 - **WebUI**：`webroot/`，不依赖前端构建工具，直接加载。
-- **伴侣 APK**：`android/` 源码构建，提供 `WebView` + `DSHNative` 桥 + `OverlayService`。
+- **伴侣 APK**：`android/` 源码构建，提供 `WebView` + `DSHNative` 桥 + `OverlayService` + `KeepAliveService`。
 - **系统悬浮窗**：`TYPE_APPLICATION_OVERLAY`，只能由 APK 创建；root 管理器 WebView 本身不能画系统悬浮窗。
 - **root 执行**：伴侣用 `su -c`；KSU/APatch 用管理器的 `exec` 回调。
 - **配置**：`/data/adb/dsh/config.json`（目录 0700、文件 0600），背景图在 `/data/adb/dsh/backgrounds/`。
@@ -223,11 +274,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-module.ps1
 产物：
 
 - `dist/dsh-companion.apk`（签名，包名 `com.deepseek.dsh`）
-- `dist/dsh-module-v1.1.0.zip`（刷入用）
+- `dist/dsh-module-v1.2.0.zip`（刷入用）
 
 首次构建会在 `build/dsh.keystore` 生成本地签名密钥（不要提交）。更新已安装的伴侣时必须使用同一签名，否则先卸载旧版。
 
-维护者发布的 1.1.0 构建使用以下证书指纹（SHA-256）：
+维护者发布的 1.2.0 构建使用以下证书指纹（SHA-256）：
 
 ```text
 1f49f39adbdac763f65c722ae4e1ec1eebf3f6d4f8abeb404d48160f60d1f514
@@ -244,6 +295,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-module.ps1
 - 对话内容会发送给 DeepSeek API；截图、UI 层级、文件内容都可能进入上下文。敏感信息请先脱敏。
 - 模块不做遥测、不内置第三方统计、不上传配置。
 - 悬浮窗是 `NOT_TOUCHABLE` 的，15 分钟无更新会自动消失；需要立刻收起可执行 `return_to_harness` 或结束任务。
+- 任务执行期间会持有屏幕唤醒锁（最多 30 分钟），耗电会明显增加；任务结束后自动释放。
 - 卸载模块会删除 `/data/adb/dsh`（含 API Key 和背景），保留 `/sdcard/dsh`。
 - 本项目使用 MIT License，按“现状”提供，不附带任何担保。
 

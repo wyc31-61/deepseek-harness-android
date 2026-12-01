@@ -163,9 +163,31 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) {
+            webView.onResume();
+            webView.resumeTimers();
+            webView.invalidate();
+            webView.postDelayed(() -> {
+                if (webView != null) webView.invalidate();
+            }, 160);
+            webView.postDelayed(() -> {
+                if (webView != null) webView.invalidate();
+            }, 650);
             webView.post(() -> webView.evaluateJavascript(
                     "try{if(window.DSH&&DSH.ui){DSH.ui.fillEnv();if(!DSH.agent||!DSH.agent.running)DSH.ui.hideCommand();}}catch(e){}",
                     null));
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && webView != null) {
+            webView.postDelayed(() -> {
+                if (webView != null) webView.invalidate();
+            }, 120);
+            webView.postDelayed(() -> {
+                if (webView != null) webView.invalidate();
+            }, 500);
         }
     }
 
@@ -264,6 +286,50 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setSystemTheme(final String mode) {
+            runOnUiThread(() -> {
+                boolean light = "light".equals(mode);
+                int bg = Color.parseColor(light ? "#f3f6fb" : "#070b12");
+                Window win = getWindow();
+                win.setStatusBarColor(bg);
+                win.setNavigationBarColor(bg);
+                View decor = win.getDecorView();
+                int flags = decor.getSystemUiVisibility();
+                if (light) {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                } else {
+                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+                decor.setSystemUiVisibility(flags);
+                if (webView != null) webView.setBackgroundColor(bg);
+            });
+        }
+
+        @JavascriptInterface
+        public void setBusy(final boolean busy) {
+            runOnUiThread(() -> {
+                Window win = getWindow();
+                if (busy) {
+                    win.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    win.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+            try {
+                Intent i = new Intent(MainActivity.this, KeepAliveService.class);
+                i.putExtra(KeepAliveService.EXTRA_ACTION, busy ? "start" : "stop");
+                if (busy) {
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                    else startService(i);
+                } else {
+                    stopService(i);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
         public void overlay(String action, String title, String text) {
             try {
                 if ("hide".equals(action)) {
@@ -320,7 +386,7 @@ public class MainActivity extends Activity {
             try {
                 return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             } catch (Exception e) {
-                return "1.1.0";
+                return "1.2.0";
             }
         }
 
